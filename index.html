@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tỷ giá &amp; chênh lệch — USD → VND</title>
+<meta name="description" content="Nhập giá dự án Upwork, trừ 22,5% phí, rồi so sánh số tiền thực nhận qua PayPal, Payoneer, Upwork, MoMo và MB Bank." />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:title" content="Tỷ giá &amp; chênh lệch — USD → VND" />
+<meta property="og:description" content="So sánh số tiền thực nhận qua PayPal, Payoneer, Upwork, MoMo và MB Bank." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315130f'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='18' text-anchor='middle' fill='%23fff'%3E%E2%82%AB%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./styles.css" />
+<script src="./app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Tới nội dung</a>
+
+<div class="shell">
+  <header class="top">
+    <a class="mark" href="./" aria-label="Tỷ giá, về đầu trang">fx<span>.</span></a>
+    <p class="top__meta" id="stamp">USD → VND</p>
+  </header>
+
+  <main id="main">
+    <section class="intro">
+      <h1>Tỷ giá &amp; chênh lệch</h1>
+      <p class="lede">
+        Nhập giá dự án trên Upwork. Trừ phí dự án và phí quốc gia, rồi xem giá dự án
+        và số thực nhận ở từng nền tảng.
+      </p>
+    </section>
+
+    <form class="panel" id="calc" novalidate>
+      <div>
+        <label class="label" for="gross">Giá dự án trên Upwork</label>
+        <div class="money">
+          <span class="money__unit" aria-hidden="true">$</span>
+          <input id="gross" name="gross" type="text" inputmode="decimal" autocomplete="off"
+                 spellcheck="false" value="1000" aria-describedby="gross-hint" />
+        </div>
+        <p class="hint" id="gross-hint">Số khách hàng trả, trước khi trừ phí.</p>
+      </div>
+
+      <div class="fees">
+        <div class="field">
+          <label class="label" for="fee-upwork">Phí dự án</label>
+          <div class="pct">
+            <input id="fee-upwork" name="fee-upwork" type="text" inputmode="decimal"
+                   autocomplete="off" spellcheck="false" value="15" />
+            <span aria-hidden="true">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="fee-country">Phí quốc gia</label>
+          <div class="pct">
+            <input id="fee-country" name="fee-country" type="text" inputmode="decimal"
+                   autocomplete="off" spellcheck="false" value="7.5" />
+            <span aria-hidden="true">%</span>
+          </div>
+        </div>
+        <p class="hint hint--wide">Tổng phí <strong id="fee-total">22,5%</strong></p>
+      </div>
+    </form>
+
+    <section class="summary" aria-label="Tóm tắt">
+      <div class="stat">
+        <p class="stat__k">Giá dự án</p>
+        <p class="stat__v" id="s-gross">$1.000,00</p>
+      </div>
+      <div class="stat">
+        <p class="stat__k">Phí <span id="s-feepct">22,5%</span></p>
+        <p class="stat__v" id="s-fee">−$225,00</p>
+      </div>
+      <div class="stat stat--strong">
+        <p class="stat__k">Thực nhận (USD)</p>
+        <p class="stat__v" id="s-net">$775,00</p>
+      </div>
+    </section>
+
+    <p class="market-note" id="market-note"></p>
+    <p class="insight" id="insight" role="status"></p>
+
+    <section aria-labelledby="cards-title">
+      <div class="section-head">
+        <h2 id="cards-title">Các nền tảng</h2>
+        <label class="baseline" for="baseline">So sánh với
+          <select id="baseline"></select>
+        </label>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <details class="block">
+      <summary>Bảng chênh lệch giữa các nền tảng</summary>
+      <div class="block__body table-scroll">
+        <table class="matrix" id="matrix">
+          <caption class="sr-only">Chênh lệch số tiền nhận được giữa từng cặp nền tảng</caption>
+        </table>
+      </div>
+      <p class="hint">Đọc theo hàng: số dương là nền tảng ở hàng nhận nhiều hơn nền tảng ở cột.</p>
+    </details>
+
+    <details class="block" id="rates-block">
+      <summary>Tỷ giá đang dùng <span class="stamp" id="rates-stamp"></span></summary>
+      <div class="block__body">
+        <div class="rates__base">
+          <div class="field">
+            <div class="label-row">
+              <label class="label" for="base-rate">Tỷ giá thị trường (1 USD)</label>
+              <span id="base-q"></span>
+            </div>
+            <div class="pct">
+              <input id="base-rate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              <span aria-hidden="true">₫</span>
+            </div>
+          </div>
+          <div class="rates__src">
+            <p class="hint" id="base-src"></p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="refresh">Làm mới tỷ giá</button>
+              <button type="button" class="btn btn--ghost" id="reset-rates">Bỏ nhập tay</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="rates">
+            <thead>
+              <tr>
+                <th scope="col">Nền tảng</th>
+                <th scope="col">Tỷ giá</th>
+                <th scope="col">Chênh lệch</th>
+              </tr>
+            </thead>
+            <tbody id="rates-body"></tbody>
+          </table>
+        </div>
+        <p class="hint">
+          Tỷ giá tự động = tỷ giá thị trường × (1 − chênh lệch). Sửa ô tỷ giá để nhập số bạn
+          thấy trong app của nền tảng; nút “Bỏ nhập tay” sẽ trả về số tự động. Tỷ giá có dấu
+          <span class="q" tabindex="0" role="note" data-tip="Tỷ giá ước tính từ giá thị trường. Nên kiểm tra trong app trước khi rút." aria-label="Tỷ giá ước tính từ giá thị trường. Nên kiểm tra trong app trước khi rút.">?</span>
+          là số ước tính.
+        </p>
+      </div>
+    </details>
+  </main>
+
+  <footer class="foot">
+    <p>
+      <strong>Ghi chú.</strong> 22,5% gồm 15% phí dự án và 7,5% phí quốc gia, tính trên giá
+      dự án. Tỷ giá nền tảng là ước tính: giá thị trường trừ spread từng nền tảng; phí rút
+      cố định và phí nhận tiền chưa tính. Khách ngoài Upwork: báo giá theo “Giá dự án”, đặt
+      phí dự án = 0 nếu không qua nền tảng.
+    </p>
+    <p class="foot__meta">Tỷ giá cập nhật <span id="foot-date">—</span>. Không phải lời khuyên đầu tư.</p>
+  </footer>
+</div>
+
+<noscript>
+  <p class="noscript">Trang cần JavaScript để tính toán. Vui lòng bật JavaScript.</p>
+</noscript>
+</body>
+</html>
